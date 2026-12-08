@@ -414,6 +414,19 @@ public class StringExtensionsTests
         default(string)!.EnsureEnds("a").Should().Be("a");
     }
 
+    [TestMethod()]
+    public void FindLineHead()
+    {
+        "qaz\rwsx\nedc\r\nrfv\ntgb\ryhn".FindLineHead(startIndex: 0, "rf").Should().Be(13);
+        "qaz\rwsx\nedc\r\nrfv\ntgb\ryhn".FindLineHead(startIndex: 5, "rf").Should().Be(13);
+        "qaz\rwsx\nedc\r\nrfv\ntgb\ryhn".FindLineHead(startIndex: 13, "rf").Should().Be(13);
+        "qaz\rwsx\nedc\r\nrfv\ntgb\ryhn".FindLineHead(startIndex: 14, "rf").Should().Be(-1);
+
+        "qwerty\nasdfg\nzxcvb".FindLineHead(startIndex: 0, "dfg").Should().Be(-1);
+        "qwerty\nasdfg\nzxcvb".FindLineHead(startIndex: 7, "dfg").Should().Be(-1);
+        "qwerty\nasdfg\nzxcvb".FindLineHead(startIndex: 9, "dfg").Should().Be(-1);
+    }
+
     [TestMethod]
     public void SplitAt_Char()
     {

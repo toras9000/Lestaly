@@ -485,6 +485,48 @@ public static class StringExtensions
     public static string EnsureEnds(this string? self, string value, bool ignoreCase)
         => self?.EndsWith(value, ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal) == true ? self : self + value;
 
+    /// <summary>行頭に指定の文字列が出現する位置を検索する</summary>
+    /// <param name="self">検索対象文字列</param>
+    /// <param name="value">検索文字列</param>
+    /// <param name="comparison">文字列比較方法</param>
+    /// <returns>行頭に指定の文字列が出現する位置(インデックス)。見つからなかった場合は負値を返却する。</returns>
+    public static int FindLineHead(this ReadOnlySpan<char> self, ReadOnlySpan<char> value, StringComparison comparison = StringComparison.Ordinal)
+        => self.FindLineHead(0, value, comparison);
+
+    /// <summary>行頭に指定の文字列が出現する位置を検索する</summary>
+    /// <param name="self">検索対象文字列</param>
+    /// <param name="startIndex">検索開始位置</param>
+    /// <param name="value">検索文字列</param>
+    /// <param name="comparison">文字列比較方法</param>
+    /// <returns>行頭に指定の文字列が出現する位置(インデックス)。見つからなかった場合は負値を返却する。</returns>
+    public static int FindLineHead(this ReadOnlySpan<char> self, int startIndex, ReadOnlySpan<char> value, StringComparison comparison = StringComparison.Ordinal)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(startIndex);
+
+        if (self.Length < startIndex) return -1;
+
+        // 開始位置が行頭でない場合、追加で次の行頭までスキップする
+        var offset = startIndex;
+        if (0 < offset && !LineBreakChars.Contains(self[offset - 1]))
+        {
+            var line = self[offset..].TakeLineRaw();
+            offset += line.Length;
+        }
+
+        // 行頭に指定文字列が出現する位置を検索
+        var target = self[offset..];
+        foreach (var line in target.EnumerateRawLines())
+        {
+            if (line.StartsWith(value, comparison))
+            {
+                return offset;
+            }
+            offset += line.Length;
+        }
+
+        return -1;
+    }
+
     /// <summary>文字列を特定文字で分割する</summary>
     /// <param name="self">対象文字列</param>
     /// <param name="marker">分割文字</param>
