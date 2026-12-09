@@ -94,7 +94,7 @@ public class TempDir : IDisposable
             // アンネージドリソースの破棄
             if (this.AutoDelete)
             {
-                try { this.Info.Delete(recursive: true); } catch { /* ignore exception */ }
+                try { this.Info.DeleteRecurse(); } catch { /* ignore exception */ }
             }
 
             // 破棄済みフラグ設定
