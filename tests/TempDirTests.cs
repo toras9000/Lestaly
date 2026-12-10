@@ -1,3 +1,6 @@
+using Lestaly.Cx;
+using LibGit2Sharp;
+
 namespace LestalyTest;
 
 [TestClass]
@@ -46,6 +49,20 @@ public class TempDirTests
         {
             tempDirPath = tempDir.Info.FullName;
             tempDir.Info.RelativeFile("abc/def/xyz.txt").WithDirectoryCreate().WriteAllText("xxx").SetReadOnly(true);
+        }
+
+        Directory.Exists(tempDirPath).Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void AutoDelete_ReadOnly_Many()
+    {
+        var tempDirPath = default(string);
+
+        using (var tempDir = new TempDir())
+        {
+            tempDirPath = tempDir.Info.FullName;
+            Repository.Clone("https://github.com/toras9000/Lestaly.git", tempDir.Info.FullName);
         }
 
         Directory.Exists(tempDirPath).Should().BeFalse();

@@ -118,7 +118,7 @@ public static class DirectoryInfoExtensions
 
             // 配下のファイル/ディレクトリに読み取り専用属性が付いていれば削除する。
             // ただ、これだけが削除を阻害する要因ではないので気休め程度ではある。
-            var options = new VisitFilesOptions(Recurse: true, new(File: true, Directory: true), Sort: false, Buffered: false);
+            var options = new VisitFilesOptions(Recurse: true, new(File: true, Directory: true), SkipAttributes: FileAttributes.None, Sort: false, Buffered: false);
             self.DoFiles(w => w.Item.SetReadOnly(false), options);
 
             // 再帰的に削除する
